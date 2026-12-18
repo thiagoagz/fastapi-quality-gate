@@ -1,0 +1,8 @@
+# Hook definitions that other repositories can reference once this project is published.
+- id: fqg-openapi
+  name: FastAPI Quality Gate (OpenAPI document)
+  description: Lint a committed OpenAPI document. Never imports or executes your code.
+  entry: fqg check --openapi
+  language: python
+  files: (^|/)openapi\.(json|ya?ml)$
+  pass_filenames: true

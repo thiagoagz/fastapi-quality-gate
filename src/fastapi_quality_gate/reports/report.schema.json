@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FastAPI Quality Gate report",
+  "description": "Stable report format (schema_version 1). Minor releases may add properties; consumers must ignore unknown properties. Incompatible changes bump schema_version.",
+  "type": "object",
+  "required": ["schema_version", "tool", "generated_at", "mode", "target", "summary", "gate", "findings", "suppressed", "rules", "notes", "disclaimer"],
+  "properties": {
+    "schema_version": { "const": "1" },
+    "tool": {
+      "type": "object",
+      "required": ["name", "version"],
+      "properties": { "name": { "type": "string" }, "version": { "type": "string" } }
+    },
+    "generated_at": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$" },
+    "mode": { "enum": ["check", "compare"] },
+    "target": { "$ref": "#/$defs/target" },
+    "base": { "oneOf": [{ "$ref": "#/$defs/target" }, { "type": "null" }] },
+    "summary": {
+      "type": "object",
+      "required": ["checks_performed", "rules_executed", "rules_skipped", "findings_total", "suppressed_total", "filtered_below_min_severity", "max_severity", "by_severity", "by_kind", "by_change_class"],
+      "properties": {
+        "checks_performed": { "type": "integer", "minimum": 0 },
+        "rules_executed": { "type": "integer", "minimum": 0 },
+        "rules_skipped": { "type": "integer", "minimum": 0 },
+        "findings_total": { "type": "integer", "minimum": 0 },
+        "suppressed_total": { "type": "integer", "minimum": 0 },
+        "filtered_below_min_severity": { "type": "integer", "minimum": 0 },
+        "max_severity": { "oneOf": [{ "$ref": "#/$defs/severity" }, { "type": "null" }] },
+        "by_severity": {
+          "type": "object",
+          "required": ["CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO"],
+          "additionalProperties": { "type": "integer", "minimum": 0 }
+        },
+        "by_kind": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } },
+        "by_change_class": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } }
+      }
+    },
+    "gate": {
+      "type": "object",
+      "required": ["fail_on", "passed", "violations"],
+      "properties": {
+        "fail_on": { "oneOf": [{ "$ref": "#/$defs/severity" }, { "type": "null" }] },
+        "passed": { "type": "boolean" },
+        "violations": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "findings": { "type": "array", "items": { "$ref": "#/$defs/finding" } },
+    "suppressed": { "type": "array", "items": { "$ref": "#/$defs/finding" } },
+    "rules": {
+      "type": "object",
+      "required": ["executed", "skipped"],
+      "properties": {
+        "executed": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "slug", "name", "category", "default_severity"],
+            "properties": {
+              "id": { "type": "string" },
+              "slug": { "type": "string" },
+              "name": { "type": "string" },
+              "category": { "enum": ["structure", "quality", "security", "contract"] },
+              "default_severity": { "$ref": "#/$defs/severity" }
+            }
+          }
+        },
+        "skipped": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "slug", "reason"],
+            "properties": { "id": { "type": "string" }, "slug": { "type": "string" }, "reason": { "type": "string" } }
+          }
+        }
+      }
+    },
+    "notes": { "type": "array", "items": { "type": "string" } },
+    "disclaimer": { "type": "string" }
+  },
+  "$defs": {
+    "severity": { "enum": ["CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO"] },
+    "target": {
+      "type": "object",
+      "required": ["kind", "name"],
+      "properties": {
+        "kind": { "enum": ["openapi-file", "openapi-object", "fastapi-app"] },
+        "name": { "type": "string" },
+        "title": { "type": ["string", "null"] },
+        "api_version": { "type": ["string", "null"] },
+        "openapi_version": { "type": ["string", "null"] },
+        "file": { "type": ["string", "null"] }
+      }
+    },
+    "location": {
+      "type": "object",
+      "properties": {
+        "pointer": { "type": ["string", "null"], "description": "RFC 6901 JSON Pointer into the OpenAPI document." },
+        "method": { "type": ["string", "null"] },
+        "path": { "type": ["string", "null"] },
+        "file": { "type": ["string", "null"] },
+        "line": { "type": ["integer", "null"], "minimum": 1 },
+        "column": { "type": ["integer", "null"], "minimum": 1 },
+        "handler": { "type": ["string", "null"], "description": "Dotted name of the Python handler (--app mode)." }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "required": ["rule_id", "slug", "severity", "kind", "category", "change_class", "message", "location", "evidence", "explanation", "suggestion", "fingerprint", "suppression"],
+      "properties": {
+        "rule_id": { "type": "string", "pattern": "^[A-Z][A-Z0-9]*-?\\d+$" },
+        "slug": { "type": "string" },
+        "severity": { "$ref": "#/$defs/severity" },
+        "kind": { "enum": ["defect", "policy-violation", "warning", "recommendation", "unverifiable", "change"] },
+        "category": { "enum": ["structure", "quality", "security", "contract"] },
+        "change_class": { "enum": ["breaking", "potentially-breaking", "non-breaking", null] },
+        "message": { "type": "string" },
+        "location": { "$ref": "#/$defs/location" },
+        "evidence": { "type": "object" },
+        "explanation": { "type": "string" },
+        "suggestion": { "type": "string" },
+        "fingerprint": { "type": "string", "pattern": "^[0-9a-f]{32}$" },
+        "suppression": {
+          "oneOf": [
+            { "type": "null" },
+            { "type": "object", "required": ["reason", "source"], "properties": { "reason": { "type": "string" }, "source": { "type": "string" } } }
+          ]
+        }
+      }
+    }
+  }
+}

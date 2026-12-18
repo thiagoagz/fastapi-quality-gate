@@ -1,0 +1,42 @@
+# Copy to .github/workflows/api-quality.yml in YOUR repository.
+name: API quality gate
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  fqg:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write   # needed to upload SARIF to code scanning
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.13"
+      - run: python -m pip install fastapi-quality-gate   # once published; see docs/releasing.md
+
+      # 1. Lint the exported contract. No import of your code happens here.
+      #    Exit code 1 (violations at or above fail-on) fails the job *after* the upload below.
+      - name: Check the OpenAPI document
+        run: fqg check --openapi openapi.json --format sarif -o fqg.sarif
+
+      - uses: github/codeql-action/upload-sarif@v4
+        if: always() && hashFiles('fqg.sarif') != ''
+        with:
+          sarif_file: fqg.sarif
+          category: fastapi-quality-gate
+
+      # 2. Fail pull requests that introduce breaking contract changes.
+      - name: Compare with the base branch contract
+        if: github.event_name == 'pull_request'
+        run: |
+          git show "origin/${{ github.base_ref }}:openapi.json" > base-openapi.json
+          fqg compare --base base-openapi.json --target openapi.json --fail-on high

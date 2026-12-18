@@ -1,0 +1,11 @@
+# Include in your .gitlab-ci.yml.
+api-quality:
+  image: python:3.13-slim
+  stage: test
+  script:
+    - python -m pip install fastapi-quality-gate
+    - fqg check --openapi openapi.json --format json -o fqg-report.json
+    - fqg compare --base base/openapi.json --target openapi.json --fail-on high
+  artifacts:
+    when: always
+    paths: [fqg-report.json]

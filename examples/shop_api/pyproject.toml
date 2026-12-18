@@ -1,0 +1,22 @@
+# Example configuration: copy the [tool.fqg] table into your own pyproject.toml.
+[tool.fqg]
+fail-on = "high"            # critical | high | medium | low | info | none
+min-severity = "info"
+max-input-bytes = 10485760  # refuse documents larger than 10 MiB
+
+[tool.fqg.policies]
+require-security = "mutating"   # off | mutating | all
+public-operations = ["GET /products", "GET /products/{product_id}"]
+allowed-methods = ["get", "post", "put", "patch", "delete"]
+
+[tool.fqg.rules]
+missing-summary = true          # off by default
+unstable-operation-id = false   # we pin operation_id explicitly
+
+[tool.fqg.rules.permissive-cors]
+severity = "critical"           # this team treats any wildcard CORS as release-blocking
+
+[[tool.fqg.exclude]]
+rule = "route-not-in-schema"
+path = "/metrics"
+reason = "Prometheus endpoint is intentionally not part of the public contract."
