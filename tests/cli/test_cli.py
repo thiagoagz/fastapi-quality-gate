@@ -342,7 +342,10 @@ class TestInstalledEntryPoints:
         )
         assert result.returncode == 0 and __version__ in result.stdout
 
-    def test_console_script_is_installed(self) -> None:
-        scripts = Path(sys.executable).parent
-        names = {p.stem for p in scripts.iterdir()}
-        assert {"fqg", "fastapi-quality-gate"} <= names
+    def test_console_scripts_are_registered(self) -> None:
+        """Check the installed metadata, not where the installer happened to put the launchers."""
+        from importlib.metadata import entry_points
+
+        scripts = {ep.name: ep.value for ep in entry_points(group="console_scripts")}
+        assert scripts["fqg"] == "fastapi_quality_gate.cli:main"
+        assert scripts["fastapi-quality-gate"] == "fastapi_quality_gate.cli:main"

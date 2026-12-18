@@ -36,9 +36,9 @@ These are properties of the approach or of this release, stated so that nobody h
 * **Handler locations** (`file:line`) are only available with `--app`. For documents the location is
   the line in the JSON/YAML file (best effort; deeply nested pointers fall back to the nearest
   ancestor).
-* **Python versions.** The package declares Python >= 3.11. Locally it has been executed on
-  **3.14.7 only**; the CI workflow covers 3.11-3.14 on three operating systems but has not been run.
-  See [compatibility.md](compatibility.md).
+* **Python versions.** The package declares Python >= 3.11. The test-suite was executed on 3.11, 3.12,
+  3.13 and 3.14 (Windows); Linux and macOS are covered by the CI workflow. See
+  [compatibility.md](compatibility.md).
 * **Sensitive-field detection** (`sensitive-schema-fields`) is name-based and therefore heuristic
   (it ignores flag-like names such as `has_password`). It reports a *warning*, never a defect.
 * **Windows/PowerShell** was the development platform; the code is platform-neutral but Linux and

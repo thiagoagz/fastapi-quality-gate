@@ -164,7 +164,8 @@ class TestCustomRules:
         """Only rules passed to ``extra_rules`` run; there is no discovery mechanism."""
         import importlib.metadata as md
 
-        assert not any(ep.group.startswith("fastapi_quality_gate") for ep in md.entry_points())
+        groups = {ep.group for dist in md.distributions() for ep in dist.entry_points}  # same on 3.11 - 3.14
+        assert not any(group.startswith("fastapi_quality_gate") for group in groups)
         assert len(QualityGate()._rules) == len(BUILTIN_RULE_CLASSES)
 
 

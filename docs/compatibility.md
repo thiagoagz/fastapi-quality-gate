@@ -7,7 +7,7 @@ means `pyproject.toml` allows it, not that it was run.
 
 Machine: Windows 11, **CPython 3.14.7**. Each row is a fresh virtual environment created by
 [scripts/compat_matrix.py](../scripts/compat_matrix.py) that installs the built package plus the
-listed versions, then runs the whole test-suite (614 tests, 1 skipped = the optional OASIS SARIF
+listed versions, then runs the whole test-suite (614 tests at the time, 1 skipped = the optional OASIS SARIF
 schema validation, which is run separately).
 
 | FastAPI | Starlette | Pydantic | PyYAML | Result |
@@ -34,10 +34,19 @@ The SARIF output for a check report and a compare report validates against the o
 
 ## Python
 
-| Version | Status |
+The whole suite (623 tests, 1 skipped) was executed on each of these interpreters on Windows 11, in a fresh
+virtual environment with the package installed from the working tree, on 2026-12-18:
+
+| Version | Result |
 |---|---|
-| 3.14 | executed (everything above) |
-| 3.11, 3.12, 3.13 | **not executed locally** (only 3.14 is installed). Configured in `.github/workflows/ci.yml`; the code avoids syntax and APIs newer than 3.11 (`requires-python = ">=3.11"`, `mypy`/`ruff` target 3.11), but that is not the same as having run it. |
+| 3.11.18 | 623 passed, 1 skipped |
+| 3.12.16 | 623 passed, 1 skipped |
+| 3.13.18 | 623 passed, 1 skipped |
+| 3.14.7 | 623 passed, 1 skipped |
+
+The first CI run on GitHub failed on 3.11 and on Windows; both were bugs in *tests* (a 3.11-only difference in
+`importlib.metadata.entry_points()`, and a test that assumed where the Windows installer puts launcher scripts),
+not in the library, and were fixed.
 
 ## Operating systems
 
