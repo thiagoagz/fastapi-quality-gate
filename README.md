@@ -1,6 +1,18 @@
+<div align="right">
+
+**English** · [Português (Brasil)](README.pt-BR.md)
+
+</div>
+
 # FastAPI Quality Gate
 
 **The quality control layer for FastAPI.**
+
+[![CI](https://github.com/thiagoagz/fastapi-quality-gate/actions/workflows/ci.yml/badge.svg)](https://github.com/thiagoagz/fastapi-quality-gate/actions/workflows/ci.yml)
+![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)
+![License: MIT](https://img.shields.io/badge/license-MIT-green)
+![Status: alpha](https://img.shields.io/badge/status-alpha-orange)
+![Types: mypy strict](https://img.shields.io/badge/types-mypy%20strict-informational)
 
 FastAPI Quality Gate (`fqg`) analyses the OpenAPI contract of a FastAPI application, checks the
 security *declared* in it against policies you define, and compares two versions of a contract to
